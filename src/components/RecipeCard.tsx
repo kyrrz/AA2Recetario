@@ -1,16 +1,13 @@
 import { NavLink } from "react-router-dom";
-import { Heart, Clock, Users } from "lucide-react";
+import { Clock, Users } from "lucide-react";
 import type { Recipe } from "../types/recipe";
-import { useFavorites } from "../contexts/FavoritesContext";
+import FavoriteButton from "./FavoriteButton";
 
 interface RecipeCardProps {
     recipe: Recipe;
 }
 
 export default function RecipeCard({ recipe }: RecipeCardProps) {
-    const { isFavorite, toggleFavorite } = useFavorites();
-    const isRecipeFavorite = isFavorite(recipe.id);
-
     return (
         <NavLink
             to={`/recipe/${recipe.id}`}
@@ -70,55 +67,7 @@ export default function RecipeCard({ recipe }: RecipeCardProps) {
                     />
 
                     {/* Favorite Button */}
-                    <button
-                        onClick={(e) => {
-                            e.preventDefault();
-                            toggleFavorite(recipe.id);
-                        }}
-                        style={{
-                            position: "absolute",
-                            top: "0.75rem",
-                            right: "0.75rem",
-                            padding: "0.5rem",
-                            borderRadius: "50%",
-                            backgroundColor: "rgba(255, 255, 255, 0.9)",
-                            border: "none",
-                            cursor: "pointer",
-                            boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-                            transition: "all 0.2s ease",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                        }}
-                        onMouseEnter={(e) => {
-                            (
-                                e.currentTarget as HTMLButtonElement
-                            ).style.backgroundColor = "white";
-                            (
-                                e.currentTarget as HTMLButtonElement
-                            ).style.transform = "scale(1.1)";
-                        }}
-                        onMouseLeave={(e) => {
-                            (
-                                e.currentTarget as HTMLButtonElement
-                            ).style.backgroundColor =
-                                "rgba(255, 255, 255, 0.9)";
-                            (
-                                e.currentTarget as HTMLButtonElement
-                            ).style.transform = "scale(1)";
-                        }}>
-                        <Heart
-                            size={20}
-                            fill={
-                                isRecipeFavorite ? "var(--destructive)" : "none"
-                            }
-                            color={
-                                isRecipeFavorite
-                                    ? "var(--destructive)"
-                                    : "var(--muted-fg)"
-                            }
-                        />
-                    </button>
+                    <FavoriteButton recipeId={recipe.id} />
 
                     {/* Difficulty Badge */}
                     <div
@@ -135,8 +84,8 @@ export default function RecipeCard({ recipe }: RecipeCardProps) {
                                 recipe.difficulty === "Easy"
                                     ? "#22c55e"
                                     : recipe.difficulty === "Medium"
-                                    ? "#d97706"
-                                    : "var(--destructive)",
+                                      ? "#d97706"
+                                      : "var(--destructive)",
                         }}>
                         {recipe.difficulty}
                     </div>

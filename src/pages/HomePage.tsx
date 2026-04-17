@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Search, Flame, Heart, Clock } from "lucide-react";
 import Layout from "../components/Layout";
 import RecipeCard from "../components/RecipeCard";
-import { useFavorites } from "../contexts/FavoritesContext";
 import Description from "../components/Description";
 import Title from "../components/Title";
 import type { Recipe } from "../types/recipe";
@@ -10,6 +9,7 @@ import {
     searchRecipes,
     getTrendingRecipes,
 } from "../services/spoonacularService";
+import { useAuth } from "../contexts/AuthContext";
 
 const TAGS = [
     "All",
@@ -28,9 +28,19 @@ export default function Home() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [order, setOrder] = useState<"none" | "asc" | "desc">("none");
-    const { favorites } = useFavorites();
+    const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
-    // Fetch recipes on mount or when search query changes
+    const { user } = useAuth();
+
+    useEffect(() => {
+        if (!user) return;
+
+        const stored = localStorage.getItem(`favorites_${user.id}`);
+        const ids: string[] = stored ? JSON.parse(stored) : [];
+
+        setFavorites(new Set(ids));
+    }, [user]);
+
     useEffect(() => {
         const fetchRecipes = async () => {
             setLoading(true);
@@ -55,7 +65,6 @@ export default function Home() {
             }
         };
 
-        // Debounce search requests
         const timer = setTimeout(fetchRecipes, 2000);
         return () => clearTimeout(timer);
     }, [searchQuery]);

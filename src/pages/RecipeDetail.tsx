@@ -1,15 +1,19 @@
 import { useParams, NavLink } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { Heart, Clock, Users, ChefHat } from "lucide-react";
+import { Clock, Users, ChefHat } from "lucide-react";
 import Layout from "../components/Layout";
-import { useFavorites } from "../contexts/FavoritesContext";
+import { useAuth } from "../contexts/AuthContext";
+
 import { getRecipeDetails } from "../services/spoonacularService";
 import type { Recipe } from "../types/recipe";
 import BackButton from "../components/BackButton";
+import FavoriteButton from "../components/FavoriteButton";
 
 export default function RecipeDetail() {
     const { id } = useParams<{ id: string }>();
-    const { isFavorite, toggleFavorite } = useFavorites();
+    const { user } = useAuth();
+
+    const [favorites, setFavorites] = useState<Set<string>>(new Set());
     const [recipe, setRecipe] = useState<Recipe | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -37,8 +41,34 @@ export default function RecipeDetail() {
         fetchRecipe();
     }, [id]);
 
-    const isRecipeFavorite = recipe ? isFavorite(recipe.id) : false;
+    useEffect(() => {
+        if (!user || !id) return;
 
+        const stored = localStorage.getItem(`favorites_${user.id}`);
+        const ids: string[] = stored ? JSON.parse(stored) : [];
+
+        setFavorites(new Set(ids));
+    }, [user, id]);
+    function toggleFavorite(recipeId: string) {
+        if (!user) return;
+
+        const key = `favorites_${user.id}`;
+
+        const stored = localStorage.getItem(key);
+        const ids: string[] = stored ? JSON.parse(stored) : [];
+
+        let updated: string[];
+
+        if (ids.includes(recipeId)) {
+            updated = ids.filter((id) => id !== recipeId);
+        } else {
+            updated = [...ids, recipeId];
+        }
+
+        localStorage.setItem(key, JSON.stringify(updated));
+        setFavorites(new Set(updated));
+    }
+    const isRecipeFavorite = recipe ? favorites.has(recipe.id) : false;
     if (loading) {
         return (
             <Layout>
@@ -199,52 +229,7 @@ export default function RecipeDetail() {
                     />
 
                     {/* Favorite Button */}
-                    <button
-                        onClick={() => toggleFavorite(recipe.id)}
-                        style={{
-                            position: "absolute",
-                            top: "1rem",
-                            right: "1rem",
-                            padding: "0.75rem",
-                            borderRadius: "50%",
-                            backgroundColor: "rgba(255, 255, 255, 0.9)",
-                            border: "none",
-                            cursor: "pointer",
-                            boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-                            transition: "all 0.2s ease",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                        }}
-                        onMouseEnter={(e) => {
-                            (
-                                e.currentTarget as HTMLButtonElement
-                            ).style.backgroundColor = "white";
-                            (
-                                e.currentTarget as HTMLButtonElement
-                            ).style.transform = "scale(1.1)";
-                        }}
-                        onMouseLeave={(e) => {
-                            (
-                                e.currentTarget as HTMLButtonElement
-                            ).style.backgroundColor =
-                                "rgba(255, 255, 255, 0.9)";
-                            (
-                                e.currentTarget as HTMLButtonElement
-                            ).style.transform = "scale(1)";
-                        }}>
-                        <Heart
-                            size={24}
-                            fill={
-                                isRecipeFavorite ? "var(--destructive)" : "none"
-                            }
-                            color={
-                                isRecipeFavorite
-                                    ? "var(--destructive)"
-                                    : "var(--muted-fg)"
-                            }
-                        />
-                    </button>
+                    <FavoriteButton recipeId={recipe.id} />
 
                     {/* Difficulty Badge */}
                     <div
