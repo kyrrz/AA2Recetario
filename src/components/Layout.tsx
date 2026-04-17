@@ -14,6 +14,7 @@ export default function Layout({ children }: LayoutProps) {
                 minHeight: "100vh",
             }}>
             <Header />
+
             <main
                 style={{
                     flex: 1,
@@ -23,6 +24,7 @@ export default function Layout({ children }: LayoutProps) {
                 }}>
                 {children}
             </main>
+
             <Footer />
         </div>
     );

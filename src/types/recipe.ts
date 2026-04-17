@@ -18,3 +18,10 @@ export interface Ingredient {
     amount: number;
     unit: string;
 }
+
+export interface Instructions {
+    id: string;
+    stepNumber: number;
+    text: string;
+    recipeId: string;
+}

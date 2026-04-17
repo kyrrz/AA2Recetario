@@ -26,7 +26,7 @@ export default function RecipeDetail() {
                 setError(
                     err instanceof Error
                         ? err.message
-                        : "Failed to load recipe details"
+                        : "Failed to load recipe details",
                 );
                 setRecipe(null);
             } finally {
@@ -261,8 +261,8 @@ export default function RecipeDetail() {
                                 recipe.difficulty === "Easy"
                                     ? "#22c55e"
                                     : recipe.difficulty === "Medium"
-                                    ? "#d97706"
-                                    : "var(--destructive)",
+                                      ? "#d97706"
+                                      : "var(--destructive)",
                         }}>
                         {recipe.difficulty}
                     </div>
