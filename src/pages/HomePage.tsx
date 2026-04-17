@@ -47,7 +47,7 @@ export default function Home() {
                 setError(
                     err instanceof Error
                         ? err.message
-                        : "Failed to fetch recipes"
+                        : "Failed to fetch recipes",
                 );
                 setRecipes([]);
             } finally {
@@ -68,13 +68,11 @@ export default function Home() {
         return matchesTag;
     });
 
+    const sortedRecipes = [...filteredRecipes];
+
     if (order !== "none") {
-        filteredRecipes.sort((a, b) => {
-            if (order === "asc") {
-                return a.rating - b.rating;
-            } else {
-                return b.rating - a.rating;
-            }
+        sortedRecipes.sort((a, b) => {
+            return order === "asc" ? a.rating - b.rating : b.rating - a.rating;
         });
     }
 
@@ -367,8 +365,8 @@ export default function Home() {
                         {Math.round(
                             filteredRecipes.reduce(
                                 (sum, r) => sum + r.cookTime,
-                                0
-                            ) / (filteredRecipes.length || 1)
+                                0,
+                            ) / (filteredRecipes.length || 1),
                         )}
                         m
                     </p>
@@ -472,7 +470,7 @@ export default function Home() {
                             "repeat(auto-fill, minmax(300px, 1fr))",
                         gap: "1.5rem",
                     }}>
-                    {filteredRecipes.map((recipe) => (
+                    {sortedRecipes.map((recipe) => (
                         <RecipeCard key={recipe.id} recipe={recipe} />
                     ))}
                 </div>

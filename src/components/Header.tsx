@@ -16,8 +16,7 @@ export default function Header() {
             <div
                 style={{
                     maxWidth: "80rem",
-                    marginLeft: "auto",
-                    marginRight: "auto",
+                    margin: "auto",
                     paddingLeft: "1rem",
                     paddingRight: "1rem",
                     display: "flex",
@@ -74,6 +73,7 @@ export default function Header() {
                         gap: "1rem",
                     }}>
                     <ThemeButton />
+
                     <Navbar />
                 </div>
             </div>
