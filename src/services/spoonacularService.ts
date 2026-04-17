@@ -5,7 +5,7 @@ const API_BASE_URL = "http://localhost:3001/recipes";
  */
 export async function searchRecipes(query: string) {
     try {
-        const response = await fetch(`${API_BASE_URL}/import/search/${query}`);
+        const response = await fetch(`${API_BASE_URL}?search=${query}`);
 
         if (!response.ok) {
             throw new Error("Error searching recipes");
