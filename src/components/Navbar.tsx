@@ -1,6 +1,5 @@
 import ActionButton from "./ActionButton";
 import { useAuth } from "../contexts/AuthContext";
-import { NavLink } from "react-router-dom";
 import LogoutButton from "./LogoutButton";
 
 export default function Navbar() {
