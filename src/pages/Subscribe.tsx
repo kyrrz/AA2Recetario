@@ -56,7 +56,6 @@ export default function Subscribe() {
     });
 
     const onSubmit = async (data: SubscriptionForm) => {
-
         await new Promise((resolve) => setTimeout(resolve, 1000));
 
         const subscriber: Subscriber = {
@@ -462,12 +461,12 @@ export default function Subscribe() {
                                                     borderRadius: "9999px",
                                                     backgroundColor:
                                                         field.value.includes(
-                                                            option
+                                                            option,
                                                         )
                                                             ? "var(--primary)"
                                                             : "var(--muted)",
                                                     color: field.value.includes(
-                                                        option
+                                                        option,
                                                     )
                                                         ? "white"
                                                         : "var(--fg)",
@@ -475,7 +474,7 @@ export default function Subscribe() {
                                                     transition: "all 0.2s ease",
                                                     fontWeight:
                                                         field.value.includes(
-                                                            option
+                                                            option,
                                                         )
                                                             ? "600"
                                                             : "500",
@@ -485,7 +484,7 @@ export default function Subscribe() {
                                                         e.currentTarget as HTMLLabelElement;
                                                     if (
                                                         !field.value.includes(
-                                                            option
+                                                            option,
                                                         )
                                                     ) {
                                                         el.style.backgroundColor =
@@ -497,7 +496,7 @@ export default function Subscribe() {
                                                         e.currentTarget as HTMLLabelElement;
                                                     if (
                                                         !field.value.includes(
-                                                            option
+                                                            option,
                                                         )
                                                     ) {
                                                         el.style.backgroundColor =
@@ -507,7 +506,7 @@ export default function Subscribe() {
                                                 <input
                                                     type="checkbox"
                                                     checked={field.value.includes(
-                                                        option
+                                                        option,
                                                     )}
                                                     onChange={(e) => {
                                                         if (
@@ -523,8 +522,8 @@ export default function Subscribe() {
                                                                 field.value.filter(
                                                                     (item) =>
                                                                         item !==
-                                                                        option
-                                                                )
+                                                                        option,
+                                                                ),
                                                             );
                                                         }
                                                     }}
@@ -715,7 +714,7 @@ export default function Subscribe() {
                                                     onChange={(e) =>
                                                         field.onChange(
                                                             e.currentTarget
-                                                                .value
+                                                                .value,
                                                         )
                                                     }
                                                     style={{

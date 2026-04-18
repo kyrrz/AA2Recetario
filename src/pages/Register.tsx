@@ -32,6 +32,7 @@ export default function Register() {
             await registerRequest({ email, username, password });
 
             navigate("/login");
+            alert("Registration successful! Please log in.");
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error al registrar");
         } finally {
