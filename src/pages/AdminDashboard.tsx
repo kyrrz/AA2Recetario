@@ -1,8 +1,10 @@
 import Layout from "../components/Layout";
 import BackButton from "../components/BackButton";
 import { Users, Shield, Database } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export default function AdminDashboard() {
+    const navigate = useNavigate();
     return (
         <Layout>
             <div
@@ -61,16 +63,20 @@ export default function AdminDashboard() {
                             "repeat(auto-fit, minmax(220px, 1fr))",
                         gap: "1rem",
                     }}>
-                    <div style={cardStyle}>
+                    <div
+                        style={cardStyle}
+                        onClick={() => navigate("/admin/users")}>
                         <Users size={28} color="var(--primary)" />
                         <h3>Users</h3>
                         <p>Manage registered users</p>
                     </div>
 
-                    <div style={cardStyle}>
+                    <div
+                        style={cardStyle}
+                        onClick={() => navigate("/admin/recipes")}>
                         <Database size={28} color="var(--primary)" />
-                        <h3>Database</h3>
-                        <p>System health & data</p>
+                        <h3>Recipes</h3>
+                        <p>Manage recipes</p>
                     </div>
 
                     <div style={cardStyle}>

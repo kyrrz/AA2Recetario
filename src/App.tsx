@@ -15,6 +15,10 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import RequireAuth from "./auth/RequireAuth";
 import RequireRole from "./auth/RequireRole";
+import AdminRecipes from "./pages/AdminRecipes";
+import AdminUsers from "./pages/AdminUsers";
+import AdminRecipeForm from "./pages/AdminRecipeForm";
+import AdminUserEdit from "./pages/AdminUserEdit";
 
 function App() {
     return (
@@ -52,6 +56,46 @@ function App() {
                             element={
                                 <RequireRole allowedRoles={["admin"]}>
                                     <AdminDashboard />
+                                </RequireRole>
+                            }
+                        />
+                        <Route
+                            path="/admin/users"
+                            element={
+                                <RequireRole allowedRoles={["admin"]}>
+                                    <AdminUsers />
+                                </RequireRole>
+                            }
+                        />
+                        <Route
+                            path="/admin/recipes"
+                            element={
+                                <RequireRole allowedRoles={["admin"]}>
+                                    <AdminRecipes />
+                                </RequireRole>
+                            }
+                        />
+                        <Route
+                            path="/admin/recipes/new"
+                            element={
+                                <RequireRole allowedRoles={["admin"]}>
+                                    <AdminRecipeForm />
+                                </RequireRole>
+                            }
+                        />
+                        <Route
+                            path="/admin/recipes/edit/:id"
+                            element={
+                                <RequireRole allowedRoles={["admin"]}>
+                                    <AdminRecipeForm />
+                                </RequireRole>
+                            }
+                        />
+                        <Route
+                            path="/admin/users/edit/:id"
+                            element={
+                                <RequireRole allowedRoles={["admin"]}>
+                                    <AdminUserEdit />
                                 </RequireRole>
                             }
                         />
