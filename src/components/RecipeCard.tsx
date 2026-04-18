@@ -106,7 +106,9 @@ export default function RecipeCard({ recipe }: RecipeCardProps) {
                             fontWeight: "600",
                         }}>
                         <span>⭐</span>
-                        <span style={{ color: "brown" }}>{recipe.rating}</span>
+                        <span style={{ color: "brown" }}>
+                            {Number(recipe.rating).toFixed(1)}
+                        </span>
                     </div>
                 </div>
 

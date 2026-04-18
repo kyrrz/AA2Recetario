@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useReducer } from "react";
 import { Search, Flame, Heart, Clock } from "lucide-react";
 import Layout from "../components/Layout";
 import RecipeCard from "../components/RecipeCard";
@@ -20,25 +20,68 @@ const TAGS = [
     "Vegan",
     "Gluten-Free",
 ];
+type State = {
+    searchQuery: string;
+    selectedTag: string;
+    order: "none" | "asc" | "desc";
+};
 
+type Action =
+    | { type: "SET_SEARCH"; payload: string }
+    | { type: "SET_TAG"; payload: string }
+    | { type: "SET_ORDER"; payload: State["order"] }
+    | { type: "RESET_FILTERS" };
+
+function reducer(state: State, action: Action): State {
+    switch (action.type) {
+        case "SET_SEARCH":
+            return { ...state, searchQuery: action.payload };
+
+        case "SET_TAG":
+            return { ...state, selectedTag: action.payload };
+
+        case "SET_ORDER":
+            return { ...state, order: action.payload };
+
+        case "RESET_FILTERS":
+            return {
+                searchQuery: "",
+                selectedTag: "All",
+                order: "none",
+            };
+
+        default:
+            return state;
+    }
+}
 export default function Home() {
-    const [searchQuery, setSearchQuery] = useState("");
-    const [selectedTag, setSelectedTag] = useState("All");
+    const [state, dispatch] = useReducer(reducer, {
+        searchQuery: "",
+        selectedTag: "All",
+        order: "none",
+    });
+    const { searchQuery, selectedTag, order } = state;
     const [recipes, setRecipes] = useState<Recipe[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [order, setOrder] = useState<"none" | "asc" | "desc">("none");
     const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
     const { user } = useAuth();
 
     useEffect(() => {
-        if (!user) return;
+        const updateFavorites = () => {
+            if (!user) return;
 
-        const stored = localStorage.getItem(`favorites_${user.id}`);
-        const ids: string[] = stored ? JSON.parse(stored) : [];
+            const stored = localStorage.getItem(`favorites_${user.id}`);
+            const ids: string[] = stored ? JSON.parse(stored) : [];
 
-        setFavorites(new Set(ids));
+            setFavorites(new Set(ids));
+        };
+        updateFavorites();
+        window.addEventListener("favoritesUpdated", updateFavorites);
+
+        return () =>
+            window.removeEventListener("favoritesUpdated", updateFavorites);
     }, [user]);
 
     useEffect(() => {
@@ -65,7 +108,7 @@ export default function Home() {
             }
         };
 
-        const timer = setTimeout(fetchRecipes, 2000);
+        const timer = setTimeout(fetchRecipes, 300);
         return () => clearTimeout(timer);
     }, [searchQuery]);
 
@@ -128,7 +171,12 @@ export default function Home() {
                             type="text"
                             placeholder="Search recipes by name or ingredients..."
                             value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+                            onChange={(e) =>
+                                dispatch({
+                                    type: "SET_SEARCH",
+                                    payload: e.target.value,
+                                })
+                            }
                             style={{
                                 width: "100%",
                                 paddingLeft: "2.5rem",
@@ -156,7 +204,12 @@ export default function Home() {
                         {TAGS.map((tag) => (
                             <button
                                 key={tag}
-                                onClick={() => setSelectedTag(tag)}
+                                onClick={() =>
+                                    dispatch({
+                                        type: "SET_TAG",
+                                        payload: tag,
+                                    })
+                                }
                                 style={{
                                     padding: "0.5rem 1rem",
                                     borderRadius: "9999px",
@@ -192,7 +245,9 @@ export default function Home() {
                         gap: "0.75rem",
                     }}>
                     <button
-                        onClick={() => setOrder("desc")}
+                        onClick={() =>
+                            dispatch({ type: "SET_ORDER", payload: "desc" })
+                        }
                         style={{
                             padding: "0.5rem 1rem",
                             borderRadius: "9999px",
@@ -213,7 +268,9 @@ export default function Home() {
                         ⭐ Highest Rating
                     </button>
                     <button
-                        onClick={() => setOrder("asc")}
+                        onClick={() =>
+                            dispatch({ type: "SET_ORDER", payload: "asc" })
+                        }
                         style={{
                             padding: "0.5rem 1rem",
                             borderRadius: "9999px",
@@ -235,7 +292,9 @@ export default function Home() {
                     </button>
                     {order !== "none" && (
                         <button
-                            onClick={() => setOrder("none")}
+                            onClick={() =>
+                                dispatch({ type: "SET_ORDER", payload: "none" })
+                            }
                             style={{
                                 padding: "0.5rem 1rem",
                                 borderRadius: "9999px",
@@ -422,7 +481,9 @@ export default function Home() {
                         {error}
                     </p>
                     <button
-                        onClick={() => setSearchQuery("")}
+                        onClick={() =>
+                            dispatch({ type: "SET_SEARCH", payload: "" })
+                        }
                         style={{
                             padding: "0.5rem 1rem",
                             backgroundColor: "var(--primary)",

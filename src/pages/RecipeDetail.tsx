@@ -284,7 +284,7 @@ export default function RecipeDetail() {
                                 color: "var(--primary)",
                             }}>
                             <span>⭐</span>
-                            <span>{recipe.rating}</span>
+                            <span>{Number(recipe.rating).toFixed(1)}</span>
                         </div>
                     </div>
 

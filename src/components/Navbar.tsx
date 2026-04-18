@@ -8,6 +8,7 @@ export default function Navbar() {
     return (
         <nav style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
             <ActionButton action="Home" to="/" />
+
             {!token ? (
                 <>
                     <ActionButton action="Login" to="/login" />
@@ -22,7 +23,7 @@ export default function Navbar() {
                 </>
             )}
             {user?.role === "admin" && (
-                <ActionButton action="Admin Panel" to="/admin" />
+                <ActionButton action="Admin" to="/admin" />
             )}
         </nav>
     );

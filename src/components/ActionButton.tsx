@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Home, Mail, Heart } from "lucide-react";
+import { Home, Mail, Heart, Shield } from "lucide-react";
 
 type props = {
     action: string;
@@ -39,6 +39,8 @@ export default function ActionButton({ action, to }: props) {
                 <Heart size={20} />
             ) : action === "Subscribe" ? (
                 <Mail size={20} />
+            ) : action === "Admin" ? (
+                <Shield size={20} color="red" />
             ) : null}
 
             <span style={{ display: "none" }} className="nav-text">

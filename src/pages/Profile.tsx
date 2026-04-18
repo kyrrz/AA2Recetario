@@ -3,13 +3,53 @@ import Layout from "../components/Layout";
 import { Navigate } from "react-router-dom";
 import BackButton from "../components/BackButton";
 import { User } from "lucide-react";
+import { useState } from "react";
 
 export default function Me() {
-    const { user, loadingSession } = useAuth();
+    const { user, loadingSession, token, setUser } = useAuth();
+    const [secret, setSecret] = useState("");
+    const [error, setError] = useState("");
 
+    const ADMIN_SECRET = "111";
     if (loadingSession) return <Layout>Loading...</Layout>;
     if (!user) return <Navigate to="/login" />;
+    async function becomeAdmin() {
+        if (secret !== ADMIN_SECRET) {
+            setError("Incorrect password");
+            return;
+        }
 
+        try {
+            const response = await fetch(
+                `http://localhost:3001/users/${user.id}`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        role: "admin",
+                    }),
+                },
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to update role");
+            }
+
+            const updatedUser = await response.json();
+
+            setUser(updatedUser);
+
+            alert("You are now admin!");
+            setError("");
+            setSecret("");
+        } catch (err) {
+            console.error(err);
+            setError("Could not upgrade to admin");
+        }
+    }
     return (
         <Layout>
             <div
@@ -124,6 +164,54 @@ export default function Me() {
                             {user.role}
                         </span>
                     </div>
+                    {user.role !== "admin" && (
+                        <div style={{ marginTop: "2rem" }}>
+                            <p
+                                style={{
+                                    fontWeight: 600,
+                                    marginBottom: "0.5rem",
+                                }}>
+                                Become Admin
+                            </p>
+
+                            <input
+                                type="password"
+                                value={secret}
+                                onChange={(e) => setSecret(e.target.value)}
+                                placeholder="Enter admin password"
+                                style={{
+                                    padding: "0.5rem",
+                                    border: "1px solid var(--border)",
+                                    borderRadius: "var(--radius)",
+                                    width: "100%",
+                                    marginBottom: "0.5rem",
+                                }}
+                            />
+
+                            {error && (
+                                <p
+                                    style={{
+                                        color: "red",
+                                        fontSize: "0.875rem",
+                                    }}>
+                                    {error}
+                                </p>
+                            )}
+
+                            <button
+                                onClick={becomeAdmin}
+                                style={{
+                                    padding: "0.5rem 1rem",
+                                    backgroundColor: "var(--primary)",
+                                    color: "white",
+                                    border: "none",
+                                    borderRadius: "var(--radius)",
+                                    cursor: "pointer",
+                                }}>
+                                Upgrade to Admin
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </Layout>

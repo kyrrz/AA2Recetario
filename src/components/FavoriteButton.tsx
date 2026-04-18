@@ -33,6 +33,7 @@ export default function FavoriteButton({ recipeId }: { recipeId: string }) {
 
         localStorage.setItem(storageKey, JSON.stringify(updated));
         setIsFav(updated.includes(recipeId));
+        window.dispatchEvent(new Event("favoritesUpdated"));
     }
 
     return (
