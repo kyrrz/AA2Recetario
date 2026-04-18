@@ -3,6 +3,7 @@ import Layout from "../components/Layout";
 import BackButton from "../components/BackButton";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { getAllUsers, changeUserRole } from "../services/userService";
 
 type User = {
     id: string;
@@ -23,16 +24,10 @@ export default function AdminUsers() {
 
     async function fetchUsers() {
         try {
-            const res = await fetch("http://localhost:3001/users", {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-
-            const data = await res.json();
-            setUsers(data);
+            const res = await getAllUsers(token!);
+            setUsers(res);
         } catch (err) {
-            console.error(err);
+            console.error("Error fetching users:", err);
         } finally {
             setLoading(false);
         }
@@ -40,18 +35,10 @@ export default function AdminUsers() {
 
     async function changeRole(id: string, role: string) {
         try {
-            await fetch(`http://localhost:3001/users/${id}`, {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({ role }),
-            });
-
+            await changeUserRole(id, role, token!);
             fetchUsers();
         } catch (err) {
-            console.error(err);
+            console.error("Error changing user role:", err);
         }
     }
 

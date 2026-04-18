@@ -10,6 +10,7 @@ import {
     getTrendingRecipes,
 } from "../services/spoonacularService";
 import { useAuth } from "../contexts/AuthContext";
+import { getFavorites } from "../services/favoriteService";
 
 const TAGS = [
     "All",
@@ -72,8 +73,7 @@ export default function Home() {
         const updateFavorites = () => {
             if (!user) return;
 
-            const stored = localStorage.getItem(`favorites_${user.id}`);
-            const ids: string[] = stored ? JSON.parse(stored) : [];
+            const ids = getFavorites(user.id);
 
             setFavorites(new Set(ids));
         };
