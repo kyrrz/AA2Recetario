@@ -3,6 +3,7 @@ import Layout from "../components/Layout";
 import BackButton from "../components/BackButton";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { getRecipes, deleteRecipe } from "../services/recipeService";
 
 type Recipe = {
     id: string;
@@ -19,20 +20,21 @@ export default function AdminRecipes() {
     }, []);
 
     async function fetchRecipes() {
-        const res = await fetch("http://localhost:3001/recipes");
-        const data = await res.json();
-        setRecipes(data);
+        try {
+            const data = await getRecipes();
+            setRecipes(data);
+        } catch (error) {
+            console.error("Error fetching recipes:", error);
+        }
     }
 
-    async function deleteRecipe(id: string) {
-        await fetch(`http://localhost:3001/recipes/${id}`, {
-            method: "DELETE",
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        fetchRecipes();
+    async function handleDeleteRecipe(id: string) {
+        try {
+            await deleteRecipe(id, token!);
+            fetchRecipes();
+        } catch (error) {
+            console.error("Error deleting recipe:", error);
+        }
     }
 
     return (
@@ -55,7 +57,7 @@ export default function AdminRecipes() {
                             Edit
                         </button>
 
-                        <button onClick={() => deleteRecipe(recipe.id)}>
+                        <button onClick={() => handleDeleteRecipe(recipe.id)}>
                             Delete
                         </button>
                     </div>

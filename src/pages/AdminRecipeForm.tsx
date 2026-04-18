@@ -3,6 +3,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import BackButton from "../components/BackButton";
 import { useAuth } from "../contexts/AuthContext";
+import {
+    getRecipe,
+    createRecipe,
+    updateRecipe,
+} from "../services/recipeService";
 
 type Recipe = {
     id?: string;
@@ -36,46 +41,35 @@ export default function AdminRecipeForm() {
 
     async function fetchRecipe() {
         try {
-            const res = await fetch(`http://localhost:3001/recipes/${id}`);
-
-            const data = await res.json();
+            const data = await getRecipe(id!);
             setRecipe(data);
         } catch (err) {
-            console.error(err);
+            console.error("Error fetching recipe:", err);
         }
     }
-
     function handleChange(
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
     ) {
+        if (!recipe) return;
+
         const { name, value } = e.target;
 
-        setRecipe((prev) => ({
-            ...prev,
-            [name]: name === "rating" ? Number(value) : value,
-        }));
+        setRecipe({
+            ...recipe,
+            [name]: value,
+        });
     }
-
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
 
         setLoading(true);
 
         try {
-            const url = isEdit
-                ? `http://localhost:3001/recipes/${id}`
-                : `http://localhost:3001/recipes`;
-
-            const method = isEdit ? "PATCH" : "POST";
-
-            await fetch(url, {
-                method,
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify(recipe),
-            });
+            if (isEdit) {
+                await updateRecipe(id!, recipe, token!);
+            } else {
+                await createRecipe(recipe, token!);
+            }
 
             navigate("/admin/recipes");
         } catch (err) {
@@ -106,7 +100,7 @@ export default function AdminRecipeForm() {
                         required
                     />
 
-                    <textarea
+                    <input
                         name="description"
                         placeholder="Description"
                         value={recipe.description}

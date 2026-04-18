@@ -8,6 +8,7 @@ import { getRecipeDetails } from "../services/spoonacularService";
 import type { Recipe } from "../types/recipe";
 import BackButton from "../components/BackButton";
 import FavoriteButton from "../components/FavoriteButton";
+import { getFavorites, toggleFavorite } from "../services/favoriteService";
 
 export default function RecipeDetail() {
     const { id } = useParams<{ id: string }>();
@@ -44,28 +45,16 @@ export default function RecipeDetail() {
     useEffect(() => {
         if (!user || !id) return;
 
-        const stored = localStorage.getItem(`favorites_${user.id}`);
-        const ids: string[] = stored ? JSON.parse(stored) : [];
+        const ids = getFavorites(user.id);
 
         setFavorites(new Set(ids));
     }, [user, id]);
-    function toggleFavorite(recipeId: string) {
+
+    function handleToggleFavorite(recipeId: string) {
         if (!user) return;
 
-        const key = `favorites_${user.id}`;
+        const updated = toggleFavorite(user.id, recipeId);
 
-        const stored = localStorage.getItem(key);
-        const ids: string[] = stored ? JSON.parse(stored) : [];
-
-        let updated: string[];
-
-        if (ids.includes(recipeId)) {
-            updated = ids.filter((id) => id !== recipeId);
-        } else {
-            updated = [...ids, recipeId];
-        }
-
-        localStorage.setItem(key, JSON.stringify(updated));
         setFavorites(new Set(updated));
     }
     const isRecipeFavorite = recipe ? favorites.has(recipe.id) : false;
@@ -550,7 +539,7 @@ export default function RecipeDetail() {
 
                         {/* Add to Favorites Button */}
                         <button
-                            onClick={() => toggleFavorite(recipe.id)}
+                            onClick={() => handleToggleFavorite(recipe.id)}
                             style={{
                                 width: "100%",
                                 padding: "1rem",

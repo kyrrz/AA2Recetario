@@ -4,6 +4,7 @@ import { Navigate } from "react-router-dom";
 import BackButton from "../components/BackButton";
 import { User } from "lucide-react";
 import { useState } from "react";
+import { updateUser } from "../services/userService";
 
 export default function Me() {
     const { user, loadingSession, token, setUser } = useAuth();
@@ -13,6 +14,7 @@ export default function Me() {
     const ADMIN_SECRET = "111";
     if (loadingSession) return <Layout>Loading...</Layout>;
     if (!user) return <Navigate to="/login" />;
+
     async function becomeAdmin() {
         if (secret !== ADMIN_SECRET) {
             setError("Incorrect password");
@@ -20,28 +22,12 @@ export default function Me() {
         }
 
         try {
-            const response = await fetch(
-                `http://localhost:3001/users/${user.id}`,
-                {
-                    method: "PATCH",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({
-                        role: "admin",
-                    }),
-                },
+            const response = await updateUser(
+                user.id,
+                { role: "admin" },
+                token!,
             );
-
-            if (!response.ok) {
-                throw new Error("Failed to update role");
-            }
-
-            const updatedUser = await response.json();
-
-            setUser(updatedUser);
-
+            setUser(response);
             alert("You are now admin!");
             setError("");
             setSecret("");
@@ -50,6 +36,7 @@ export default function Me() {
             setError("Could not upgrade to admin");
         }
     }
+
     return (
         <Layout>
             <div

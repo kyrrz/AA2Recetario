@@ -1,6 +1,7 @@
 import { useAuth } from "../contexts/AuthContext";
 import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
+import { toggleFavorite, getFavorites } from "../services/favoriteService";
 
 export default function FavoriteButton({ recipeId }: { recipeId: string }) {
     const { user } = useAuth();
@@ -19,19 +20,8 @@ export default function FavoriteButton({ recipeId }: { recipeId: string }) {
 
     function toggle() {
         if (!storageKey) return;
+        const updated = toggleFavorite(user.id, recipeId);
 
-        const stored = localStorage.getItem(storageKey);
-        const ids: string[] = stored ? JSON.parse(stored) : [];
-
-        let updated: string[];
-
-        if (ids.includes(recipeId)) {
-            updated = ids.filter((id) => id !== recipeId);
-        } else {
-            updated = [...ids, recipeId];
-        }
-
-        localStorage.setItem(storageKey, JSON.stringify(updated));
         setIsFav(updated.includes(recipeId));
         window.dispatchEvent(new Event("favoritesUpdated"));
     }

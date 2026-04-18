@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import Layout from "../components/Layout";
 import BackButton from "../components/BackButton";
 import { useAuth } from "../contexts/AuthContext";
+import { getUserById, updateUser } from "../services/userService";
 
 type User = {
     id: string;
@@ -24,16 +25,10 @@ export default function AdminUserEdit() {
 
     async function fetchUser() {
         try {
-            const res = await fetch(`http://localhost:3001/users/${id}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-
-            const data = await res.json();
-            setUser(data);
+            const res = await getUserById(id!, token!);
+            setUser(res);
         } catch (err) {
-            console.error(err);
+            console.error("Error fetching user:", err);
         }
     }
 
@@ -54,22 +49,20 @@ export default function AdminUserEdit() {
         e.preventDefault();
 
         try {
-            await fetch(`http://localhost:3001/users/${id}`, {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
+            await updateUser(
+                id!,
+                {
                     username: user?.username,
                     email: user?.email,
                     role: user?.role,
-                }),
-            });
+                },
+                token!,
+            );
+            alert("User updated successfully");
 
             navigate("/admin/users");
         } catch (err) {
-            console.error(err);
+            console.error("Error updating user:", err);
         }
     }
 
