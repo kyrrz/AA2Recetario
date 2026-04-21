@@ -5,7 +5,14 @@ type FavoritesState = {
     favorites: Set<string>;
     loading: boolean;
 };
-
+type FavoritesContextType = {
+    favorites: Set<string>;
+    loading: boolean;
+    toggleFavorite: (id: string) => void;
+    isFavorite: (id: string) => boolean;
+    clearFavorites: () => void;
+    loadFavorites: () => Promise<void>;
+};
 type Action =
     | { type: "LOAD_FAVORITES"; payload: string[] }
     | { type: "TOGGLE_FAVORITE"; payload: string }
@@ -51,43 +58,61 @@ function reducer(state: FavoritesState, action: Action): FavoritesState {
     }
 }
 
-type FavoritesContextType = {
-    favorites: Set<string>;
-    loading: boolean;
-    toggleFavorite: (id: string) => void;
-    isFavorite: (id: string) => boolean;
-    clearFavorites: () => void;
-};
-
 const FavoritesContext = createContext<FavoritesContextType | null>(null);
 
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
-    const { user } = useAuth();
-
+    const { user, token } = useAuth();
     const [state, dispatch] = useReducer(reducer, initialState);
 
-    useEffect(() => {
-        if (!user) return;
+    const API_URL = "http://localhost:3001";
 
-        const stored = localStorage.getItem(`favorites_${user.id}`);
-        const parsed: string[] = stored ? JSON.parse(stored) : [];
+    async function loadFavorites() {
+        try {
+            const res = await fetch(`${API_URL}/favorites`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
 
-        dispatch({ type: "LOAD_FAVORITES", payload: parsed });
-    }, [user]);
+            const data = await res.json();
+            if (!Array.isArray(data)) {
+                console.error("Expected array but got:", data);
+                dispatch({ type: "LOAD_FAVORITES", payload: [] });
+                return;
+            }
+            const ids = data.map((f: any) => f.recipeId);
 
-    useEffect(() => {
-        if (!user) return;
-
-        localStorage.setItem(
-            `favorites_${user.id}`,
-            JSON.stringify(Array.from(state.favorites)),
-        );
-    }, [state.favorites, user]);
-
-    function toggleFavorite(id: string) {
-        dispatch({ type: "TOGGLE_FAVORITE", payload: id });
+            dispatch({
+                type: "LOAD_FAVORITES",
+                payload: ids,
+            });
+        } catch (err) {
+            console.error("Error loading favorites:", err);
+            dispatch({
+                type: "LOAD_FAVORITES",
+                payload: [],
+            });
+        }
     }
 
+    async function toggleFavorite(recipeId: string) {
+        dispatch({ type: "TOGGLE_FAVORITE", payload: recipeId });
+
+        try {
+            await fetch(`${API_URL}/favorites/toggle`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    recipeId,
+                }),
+            });
+        } catch (err) {
+            console.error("Error toggling favorite:", err);
+        }
+    }
     function isFavorite(id: string) {
         return state.favorites.has(id);
     }
@@ -95,6 +120,12 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
     function clearFavorites() {
         dispatch({ type: "CLEAR_FAVORITES" });
     }
+
+    useEffect(() => {
+        if (!user) return;
+
+        loadFavorites();
+    }, [user]);
 
     return (
         <FavoritesContext.Provider
@@ -104,6 +135,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
                 toggleFavorite,
                 isFavorite,
                 clearFavorites,
+                loadFavorites, // 👈 IMPORTANTE (lo exponemos)
             }}>
             {children}
         </FavoritesContext.Provider>

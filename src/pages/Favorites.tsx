@@ -7,48 +7,48 @@ import Title from "../components/Title";
 import Description from "../components/Description";
 import BackButton from "../components/BackButton";
 import { useAuth } from "../contexts/AuthContext";
+import { useFavorites } from "../contexts/FavoriteContext";
 
 export default function Favorites() {
     const { user } = useAuth();
-
-    const storageKey = user ? `favorites_${user.id}` : null;
+    const { favorites, loading: favLoading, loadFavorites } = useFavorites();
 
     const [favoriteRecipes, setFavoriteRecipes] = useState<Recipe[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!storageKey) return;
+        if (!user) return;
+        loadFavorites();
+    }, [user]);
 
-        const fetchFavorites = async () => {
+    useEffect(() => {
+        const fetchRecipes = async () => {
             setLoading(true);
             setError(null);
 
             try {
-                const stored = localStorage.getItem(storageKey);
-                const ids: string[] = stored ? JSON.parse(stored) : [];
-
                 const recipes: Recipe[] = [];
 
-                for (const id of ids) {
-                    try {
-                        const recipe = await getRecipeDetails(id);
-                        recipes.push(recipe);
-                    } catch (err) {
-                        console.error(err);
-                    }
+                for (const id of Array.from(favorites)) {
+                    const recipe = await getRecipeDetails(id);
+                    recipes.push(recipe);
                 }
 
                 setFavoriteRecipes(recipes);
             } catch (err) {
-                setError("Error loading favorites");
+                setError("Error loading favorite recipes");
             } finally {
                 setLoading(false);
             }
         };
 
-        fetchFavorites();
-    }, [storageKey]);
+        if (favorites.size > 0) {
+            fetchRecipes();
+        } else {
+            setFavoriteRecipes([]);
+        }
+    }, [favorites]);
 
     return (
         <Layout>
@@ -58,7 +58,7 @@ export default function Favorites() {
                 <Description description="Saved recipes" />
             </div>
 
-            {loading ? (
+            {loading || favLoading ? (
                 <p>Loading...</p>
             ) : error ? (
                 <p style={{ color: "red" }}>{error}</p>
