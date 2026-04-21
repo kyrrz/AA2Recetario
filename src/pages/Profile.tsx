@@ -47,7 +47,6 @@ export default function Me() {
                 }}>
                 <BackButton bb="Back to recipes" />
 
-                {/* Header */}
                 <div style={{ marginBottom: "2rem" }}>
                     <div
                         style={{
@@ -87,7 +86,6 @@ export default function Me() {
                     </p>
                 </div>
 
-                {/* Profile Card */}
                 <div
                     style={{
                         backgroundColor: "var(--card)",

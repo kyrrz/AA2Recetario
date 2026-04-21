@@ -8,13 +8,14 @@ import { getRecipeDetails } from "../services/spoonacularService";
 import type { Recipe } from "../types/recipe";
 import BackButton from "../components/BackButton";
 import FavoriteButton from "../components/FavoriteButton";
-import { getFavorites, toggleFavorite } from "../services/favoriteService";
+
+import { useFavorites } from "../contexts/FavoriteContext";
 
 export default function RecipeDetail() {
     const { id } = useParams<{ id: string }>();
     const { user } = useAuth();
+    const { toggleFavorite, isFavorite } = useFavorites();
 
-    const [favorites, setFavorites] = useState<Set<string>>(new Set());
     const [recipe, setRecipe] = useState<Recipe | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -42,22 +43,11 @@ export default function RecipeDetail() {
         fetchRecipe();
     }, [id]);
 
-    useEffect(() => {
-        if (!user || !id) return;
-
-        const ids = getFavorites(user.id);
-
-        setFavorites(new Set(ids));
-    }, [user, id]);
-
     function handleToggleFavorite(recipeId: string) {
         if (!user) return;
-
-        const updated = toggleFavorite(user.id, recipeId);
-
-        setFavorites(new Set(updated));
+        toggleFavorite(recipeId);
     }
-    const isRecipeFavorite = recipe ? favorites.has(recipe.id) : false;
+    const isRecipeFavorite = recipe ? isFavorite(recipe.id) : false;
     if (loading) {
         return (
             <Layout>
@@ -540,6 +530,7 @@ export default function RecipeDetail() {
                         {/* Add to Favorites Button */}
                         <button
                             onClick={() => handleToggleFavorite(recipe.id)}
+                            disabled={!user}
                             style={{
                                 width: "100%",
                                 padding: "1rem",
@@ -547,8 +538,9 @@ export default function RecipeDetail() {
                                 fontWeight: "bold",
                                 fontSize: "1.125rem",
                                 transition: "all 0.2s ease",
+                                opacity: user ? 1 : 0.6,
                                 border: "none",
-                                cursor: "pointer",
+                                cursor: user ? "pointer" : "not-allowed",
                                 marginTop: "2rem",
                                 backgroundColor: isRecipeFavorite
                                     ? "var(--primary)"
@@ -569,9 +561,11 @@ export default function RecipeDetail() {
                                     ? "var(--primary)"
                                     : "var(--secondary)";
                             }}>
-                            {isRecipeFavorite
-                                ? "❤️ Added to Favorites"
-                                : "💚 Add to Favorites"}
+                            {!user
+                                ? "🔒 Log in to save favorites"
+                                : isRecipeFavorite
+                                  ? "❤️ Added to Favorites"
+                                  : "💚 Add to Favorites"}
                         </button>
                     </div>
                 </div>

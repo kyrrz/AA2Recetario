@@ -9,8 +9,7 @@ import {
     searchRecipes,
     getTrendingRecipes,
 } from "../services/spoonacularService";
-import { useAuth } from "../contexts/AuthContext";
-import { getFavorites } from "../services/favoriteService";
+import { useFavorites } from "../contexts/FavoriteContext";
 
 const TAGS = [
     "All",
@@ -21,6 +20,7 @@ const TAGS = [
     "Vegan",
     "Gluten-Free",
 ];
+
 type State = {
     searchQuery: string;
     selectedTag: string;
@@ -37,24 +37,17 @@ function reducer(state: State, action: Action): State {
     switch (action.type) {
         case "SET_SEARCH":
             return { ...state, searchQuery: action.payload };
-
         case "SET_TAG":
             return { ...state, selectedTag: action.payload };
-
         case "SET_ORDER":
             return { ...state, order: action.payload };
-
         case "RESET_FILTERS":
-            return {
-                searchQuery: "",
-                selectedTag: "All",
-                order: "none",
-            };
-
+            return { searchQuery: "", selectedTag: "All", order: "none" };
         default:
             return state;
     }
 }
+
 export default function Home() {
     const [state, dispatch] = useReducer(reducer, {
         searchQuery: "",
@@ -62,27 +55,13 @@ export default function Home() {
         order: "none",
     });
     const { searchQuery, selectedTag, order } = state;
+
     const [recipes, setRecipes] = useState<Recipe[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
-    const { user } = useAuth();
-
-    useEffect(() => {
-        const updateFavorites = () => {
-            if (!user) return;
-
-            const ids = getFavorites(user.id);
-
-            setFavorites(new Set(ids));
-        };
-        updateFavorites();
-        window.addEventListener("favoritesUpdated", updateFavorites);
-
-        return () =>
-            window.removeEventListener("favoritesUpdated", updateFavorites);
-    }, [user]);
+    // ✅ Usando el contexto correctamente — isFavorite en lugar de favorites.size para lógica
+    const { favorites } = useFavorites();
 
     useEffect(() => {
         const fetchRecipes = async () => {
@@ -121,11 +100,10 @@ export default function Home() {
     });
 
     const sortedRecipes = [...filteredRecipes];
-
     if (order !== "none") {
-        sortedRecipes.sort((a, b) => {
-            return order === "asc" ? a.rating - b.rating : b.rating - a.rating;
-        });
+        sortedRecipes.sort((a, b) =>
+            order === "asc" ? a.rating - b.rating : b.rating - a.rating,
+        );
     }
 
     return (
@@ -143,10 +121,7 @@ export default function Home() {
                 {/* Hero Section */}
                 <div style={{ marginBottom: "3rem" }}>
                     <Title title="Discover Amazing Recipes" />
-                    <Description
-                        description="Explore our collection of delicious recipes from around
-                        the world. Find your next favorite meal in seconds."
-                    />
+                    <Description description="Explore our collection of delicious recipes from around the world. Find your next favorite meal in seconds." />
 
                     {/* Search Bar */}
                     <div
@@ -205,10 +180,7 @@ export default function Home() {
                             <button
                                 key={tag}
                                 onClick={() =>
-                                    dispatch({
-                                        type: "SET_TAG",
-                                        payload: tag,
-                                    })
+                                    dispatch({ type: "SET_TAG", payload: tag })
                                 }
                                 style={{
                                     padding: "0.5rem 1rem",
@@ -227,7 +199,7 @@ export default function Home() {
                                             : "var(--fg)",
                                     boxShadow:
                                         selectedTag === tag
-                                            ? "0 4px 6px rgba(0, 0, 0, 0.1)"
+                                            ? "0 4px 6px rgba(0,0,0,0.1)"
                                             : "none",
                                 }}>
                                 {tag}
@@ -262,7 +234,7 @@ export default function Home() {
                             color: order === "desc" ? "white" : "var(--fg)",
                             boxShadow:
                                 order === "desc"
-                                    ? "0 4px 6px rgba(0, 0, 0, 0.1)"
+                                    ? "0 4px 6px rgba(0,0,0,0.1)"
                                     : "none",
                         }}>
                         ⭐ Highest Rating
@@ -285,7 +257,7 @@ export default function Home() {
                             color: order === "asc" ? "white" : "var(--fg)",
                             boxShadow:
                                 order === "asc"
-                                    ? "0 4px 6px rgba(0, 0, 0, 0.1)"
+                                    ? "0 4px 6px rgba(0,0,0,0.1)"
                                     : "none",
                         }}>
                         ⭐ Lowest Rating
@@ -311,7 +283,7 @@ export default function Home() {
                 </div>
             </div>
 
-            {/* Stats */}
+            {/* Stats — ✅ favorites.size viene del contexto, sin prop drilling */}
             <div
                 style={{
                     display: "grid",
@@ -383,6 +355,7 @@ export default function Home() {
                         }}>
                         <Heart color="var(--secondary)" size={24} />
                     </div>
+                    {/* ✅ favorites.size — correcto, el Set sigue expuesto en el contexto */}
                     <p
                         style={{
                             fontSize: "1.875rem",
@@ -457,11 +430,7 @@ export default function Home() {
                         paddingTop: "4rem",
                         paddingBottom: "4rem",
                     }}>
-                    <div
-                        style={{
-                            fontSize: "3.5rem",
-                            marginBottom: "1rem",
-                        }}>
+                    <div style={{ fontSize: "3.5rem", marginBottom: "1rem" }}>
                         ⚠️
                     </div>
                     <h3
@@ -523,14 +492,12 @@ export default function Home() {
                     <p style={{ color: "var(--muted-fg)" }}>
                         Fetching delicious recipes for you
                     </p>
-                    <style>
-                        {`
-                  @keyframes spin {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
-                  }
-                `}
-                    </style>
+                    <style>{`
+                        @keyframes spin {
+                            from { transform: rotate(0deg); }
+                            to { transform: rotate(360deg); }
+                        }
+                    `}</style>
                 </div>
             ) : filteredRecipes.length > 0 ? (
                 <div
@@ -540,6 +507,7 @@ export default function Home() {
                             "repeat(auto-fill, minmax(300px, 1fr))",
                         gap: "1.5rem",
                     }}>
+                    {/* ✅ RecipeCard consume useFavorites() internamente — sin props isFavorite/onToggle */}
                     {sortedRecipes.map((recipe) => (
                         <RecipeCard key={recipe.id} recipe={recipe} />
                     ))}
@@ -551,11 +519,7 @@ export default function Home() {
                         paddingTop: "4rem",
                         paddingBottom: "4rem",
                     }}>
-                    <div
-                        style={{
-                            fontSize: "3.5rem",
-                            marginBottom: "1rem",
-                        }}>
+                    <div style={{ fontSize: "3.5rem", marginBottom: "1rem" }}>
                         🍽️
                     </div>
                     <h3
