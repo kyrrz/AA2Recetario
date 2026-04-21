@@ -11,7 +11,6 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 
-import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import RequireAuth from "./auth/RequireAuth";
 import RequireRole from "./auth/RequireRole";
@@ -19,11 +18,12 @@ import AdminRecipes from "./pages/AdminRecipes";
 import AdminUsers from "./pages/AdminUsers";
 import AdminRecipeForm from "./pages/AdminRecipeForm";
 import AdminUserEdit from "./pages/AdminUserEdit";
+import { FavoritesProvider } from "./contexts/FavoriteContext";
 
 function App() {
     return (
         <AuthProvider>
-            <ThemeProvider>
+            <FavoritesProvider>
                 <BrowserRouter>
                     <Routes>
                         <Route path="/" element={<Home />} />
@@ -102,7 +102,7 @@ function App() {
                         <Route path="*" element={<NotFound />} />
                     </Routes>
                 </BrowserRouter>
-            </ThemeProvider>
+            </FavoritesProvider>
         </AuthProvider>
     );
 }

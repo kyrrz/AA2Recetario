@@ -1,38 +1,19 @@
 import { useAuth } from "../contexts/AuthContext";
-import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
-import { toggleFavorite, getFavorites } from "../services/favoriteService";
-
+import { useFavorites } from "../contexts/FavoriteContext";
 export default function FavoriteButton({ recipeId }: { recipeId: string }) {
     const { user } = useAuth();
-    const [isFav, setIsFav] = useState(false);
-
-    const storageKey = user ? `favorites_${user.id}` : null;
-
-    useEffect(() => {
-        if (!storageKey) return;
-
-        const stored = localStorage.getItem(storageKey);
-        const ids: string[] = stored ? JSON.parse(stored) : [];
-
-        setIsFav(ids.includes(recipeId));
-    }, [storageKey, recipeId]);
-
-    function toggle() {
-        if (!storageKey) return;
-        const updated = toggleFavorite(user.id, recipeId);
-
-        setIsFav(updated.includes(recipeId));
-        window.dispatchEvent(new Event("favoritesUpdated"));
-    }
+    const { isFavorite, toggleFavorite } = useFavorites();
+    const fav = isFavorite(recipeId);
 
     return (
         <button
             onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                toggle();
+                toggleFavorite(recipeId);
             }}
+            disabled={!user}
             style={{
                 position: "absolute",
                 top: "1rem",
@@ -41,7 +22,7 @@ export default function FavoriteButton({ recipeId }: { recipeId: string }) {
                 borderRadius: "50%",
                 backgroundColor: "rgba(255, 255, 255, 0.9)",
                 border: "none",
-                cursor: "pointer",
+                cursor: user ? "pointer" : "not-allowed",
                 boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
                 transition: "all 0.2s ease",
                 display: "flex",
@@ -62,8 +43,8 @@ export default function FavoriteButton({ recipeId }: { recipeId: string }) {
             }}>
             <Heart
                 size={24}
-                fill={isFav ? "var(--destructive)" : "none"}
-                color={isFav ? "var(--destructive)" : "var(--muted-fg)"}
+                fill={fav ? "var(--destructive)" : "none"}
+                color={fav ? "var(--destructive)" : "var(--muted-fg)"}
             />
         </button>
     );

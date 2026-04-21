@@ -3,8 +3,10 @@ import { clearToken } from "../auth/authApi";
 
 export default function LogoutButton({
     setToken,
+    clearFavorites,
 }: {
     setToken: (token: string | null) => void;
+    clearFavorites: () => void;
 }) {
     const navigate = useNavigate();
 
@@ -12,7 +14,7 @@ export default function LogoutButton({
         clearToken();
 
         setToken(null);
-
+        clearFavorites();
         navigate("/");
     }
 
