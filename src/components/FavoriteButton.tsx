@@ -1,6 +1,6 @@
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/AuthContext.tsx";
 import { Heart } from "lucide-react";
-import { useFavorites } from "../contexts/FavoriteContext";
+import { useFavorites } from "../hooks/useFavorites.ts";
 export default function FavoriteButton({ recipeId }: { recipeId: string }) {
     const { user } = useAuth();
     const { isFavorite, toggleFavorite } = useFavorites();

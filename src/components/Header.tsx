@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
-import Navbar from "./Navbar";
-import ThemeButton from "./ThemeButton";
+import Navbar from "./Navbar.tsx";
+import ThemeButton from "./ThemeButton.tsx";
 
 export default function Header() {
     return (

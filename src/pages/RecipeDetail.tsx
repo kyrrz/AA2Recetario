@@ -9,7 +9,7 @@ import type { Recipe } from "../types/recipe";
 import BackButton from "../components/BackButton";
 import FavoriteButton from "../components/FavoriteButton";
 
-import { useFavorites } from "../contexts/FavoriteContext";
+import { useFavorites } from "../hooks/useFavorites";
 
 export default function RecipeDetail() {
     const { id } = useParams<{ id: string }>();

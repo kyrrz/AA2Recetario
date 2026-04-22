@@ -9,7 +9,7 @@ import {
     searchRecipes,
     getTrendingRecipes,
 } from "../services/spoonacularService";
-import { useFavorites } from "../contexts/FavoriteContext";
+import { useFavorites } from "../hooks/useFavorites";
 
 const TAGS = [
     "All",
@@ -60,7 +60,6 @@ export default function Home() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    // ✅ Usando el contexto correctamente — isFavorite en lugar de favorites.size para lógica
     const { favorites } = useFavorites();
 
     useEffect(() => {
@@ -283,7 +282,6 @@ export default function Home() {
                 </div>
             </div>
 
-            {/* Stats — ✅ favorites.size viene del contexto, sin prop drilling */}
             <div
                 style={{
                     display: "grid",
@@ -355,7 +353,7 @@ export default function Home() {
                         }}>
                         <Heart color="var(--secondary)" size={24} />
                     </div>
-                    {/* ✅ favorites.size — correcto, el Set sigue expuesto en el contexto */}
+
                     <p
                         style={{
                             fontSize: "1.875rem",
@@ -451,7 +449,7 @@ export default function Home() {
                     </p>
                     <button
                         onClick={() =>
-                            dispatch({ type: "SET_SEARCH", payload: "" })
+                            dispatch({ type: "SET_SEARCH", payload: " " })
                         }
                         style={{
                             padding: "0.5rem 1rem",
@@ -507,7 +505,6 @@ export default function Home() {
                             "repeat(auto-fill, minmax(300px, 1fr))",
                         gap: "1.5rem",
                     }}>
-                    {/* ✅ RecipeCard consume useFavorites() internamente — sin props isFavorite/onToggle */}
                     {sortedRecipes.map((recipe) => (
                         <RecipeCard key={recipe.id} recipe={recipe} />
                     ))}

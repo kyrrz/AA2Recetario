@@ -155,12 +155,17 @@ export default function Register() {
                             padding: "1rem",
                             borderRadius: "var(--radius)",
                             border: "none",
-                            backgroundColor: loading
-                                ? "var(--muted-fg)"
-                                : "var(--primary)",
+                            backgroundColor:
+                                loading || !email || !username || !password
+                                    ? "var(--muted-fg)"
+                                    : "var(--primary)",
                             color: "white",
                             fontWeight: "bold",
-                            cursor: "pointer",
+                            cursor:
+                                loading || !email || !username || !password
+                                    ? "not-allowed"
+                                    : "pointer",
+                            transition: "0.2s",
                         }}>
                         {loading ? "Creating account..." : "Register"}
                     </button>

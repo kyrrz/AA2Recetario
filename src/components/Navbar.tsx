@@ -1,7 +1,7 @@
-import ActionButton from "./ActionButton";
-import { useAuth } from "../contexts/AuthContext";
-import LogoutButton from "./LogoutButton";
-import { useFavorites } from "../contexts/FavoriteContext";
+import ActionButton from "./ActionButton.tsx";
+import { useAuth } from "../contexts/AuthContext.tsx";
+import LogoutButton from "./LogoutButton.tsx";
+import { useFavorites } from "../hooks/useFavorites.ts";
 
 export default function Navbar() {
     const { token, user, logout } = useAuth();

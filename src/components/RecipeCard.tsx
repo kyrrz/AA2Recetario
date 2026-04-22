@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { Clock, Users } from "lucide-react";
-import type { Recipe } from "../types/recipe";
-import FavoriteButton from "./FavoriteButton";
+import type { Recipe } from "../types/recipe.ts";
+import FavoriteButton from "./FavoriteButton.tsx";
 
 interface RecipeCardProps {
     recipe: Recipe;
@@ -18,6 +18,7 @@ export default function RecipeCard({ recipe }: RecipeCardProps) {
                 height: "100%",
             }}>
             <div
+                className="recipe-card"
                 style={{
                     display: "flex",
                     flexDirection: "column",

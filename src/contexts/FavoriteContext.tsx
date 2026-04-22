@@ -1,13 +1,16 @@
-import { createContext, useContext, useEffect, useReducer } from "react";
-import { useAuth } from "./AuthContext";
+import { createContext, useEffect, useReducer } from "react";
+import { useAuth } from "./AuthContext.tsx";
+import { fetchWithAuth } from "../services/authService.ts";
 
 type FavoritesState = {
     favorites: Set<string>;
     loading: boolean;
+    error: string | null;
 };
 type FavoritesContextType = {
     favorites: Set<string>;
     loading: boolean;
+    error: string | null;
     toggleFavorite: (id: string) => void;
     isFavorite: (id: string) => boolean;
     clearFavorites: () => void;
@@ -16,11 +19,16 @@ type FavoritesContextType = {
 type Action =
     | { type: "LOAD_FAVORITES"; payload: string[] }
     | { type: "TOGGLE_FAVORITE"; payload: string }
-    | { type: "CLEAR_FAVORITES" };
+    | { type: "CLEAR_FAVORITES" }
+    | {
+          type: "LOAD_FAVORITES_ERROR";
+          payload: string;
+      };
 
 const initialState: FavoritesState = {
     favorites: new Set(),
     loading: true,
+    error: null,
 };
 
 function reducer(state: FavoritesState, action: Action): FavoritesState {
@@ -30,6 +38,7 @@ function reducer(state: FavoritesState, action: Action): FavoritesState {
                 ...state,
                 favorites: new Set(action.payload),
                 loading: false,
+                error: null,
             };
 
         case "TOGGLE_FAVORITE": {
@@ -52,28 +61,29 @@ function reducer(state: FavoritesState, action: Action): FavoritesState {
                 ...state,
                 favorites: new Set(),
             };
-
+        case "LOAD_FAVORITES_ERROR":
+            return { ...state, loading: false, error: action.payload };
         default:
             return state;
     }
 }
 
-const FavoritesContext = createContext<FavoritesContextType | null>(null);
+export const FavoritesContext = createContext<FavoritesContextType | null>(
+    null,
+);
 
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
-    const { user, token } = useAuth();
+    const { user } = useAuth();
     const [state, dispatch] = useReducer(reducer, initialState);
 
     const API_URL = "http://localhost:3001";
 
     async function loadFavorites() {
         try {
-            const res = await fetch(`${API_URL}/favorites`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-
+            const res = await fetchWithAuth(`${API_URL}/favorites`, {});
+            if (!res.ok) {
+                throw new Error("Failed to fetch favorites");
+            }
             const data = await res.json();
             if (!Array.isArray(data)) {
                 console.error("Expected array but got:", data);
@@ -89,8 +99,8 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
         } catch (err) {
             console.error("Error loading favorites:", err);
             dispatch({
-                type: "LOAD_FAVORITES",
-                payload: [],
+                type: "LOAD_FAVORITES_ERROR",
+                payload: "Error loading favorite recipes",
             });
         }
     }
@@ -99,12 +109,8 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
         dispatch({ type: "TOGGLE_FAVORITE", payload: recipeId });
 
         try {
-            await fetch(`${API_URL}/favorites/toggle`, {
+            await fetchWithAuth(`${API_URL}/favorites/toggle`, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
                 body: JSON.stringify({
                     recipeId,
                 }),
@@ -122,9 +128,11 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
     }
 
     useEffect(() => {
-        if (!user) return;
-
-        loadFavorites();
+        if (user) {
+            loadFavorites();
+        } else {
+            clearFavorites();
+        }
     }, [user]);
 
     return (
@@ -132,22 +140,13 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
             value={{
                 favorites: state.favorites,
                 loading: state.loading,
+                error: state.error,
                 toggleFavorite,
                 isFavorite,
                 clearFavorites,
-                loadFavorites, // 👈 IMPORTANTE (lo exponemos)
+                loadFavorites,
             }}>
             {children}
         </FavoritesContext.Provider>
     );
-}
-
-export function useFavorites() {
-    const context = useContext(FavoritesContext);
-
-    if (!context) {
-        throw new Error("useFavorites must be used within FavoritesProvider");
-    }
-
-    return context;
 }

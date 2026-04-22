@@ -66,9 +66,9 @@ export default function AdminRecipeForm() {
 
         try {
             if (isEdit) {
-                await updateRecipe(id!, recipe, token!);
+                await updateRecipe(id!, recipe);
             } else {
-                await createRecipe(recipe, token!);
+                await createRecipe(recipe);
             }
 
             navigate("/admin/recipes");

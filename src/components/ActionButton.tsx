@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { Home, Mail, Heart, Shield } from "lucide-react";
 
 type props = {
@@ -18,6 +18,7 @@ const navItemStyle = {
 };
 
 export default function ActionButton({ action, to }: props) {
+    const location = useLocation();
     return (
         <NavLink
             to={to}

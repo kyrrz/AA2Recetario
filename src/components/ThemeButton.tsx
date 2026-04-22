@@ -2,28 +2,22 @@ import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function ThemeButton() {
-    const [theme, setTheme] = useState<"light" | "dark">("light");
+    const [theme, setTheme] = useState<"light" | "dark">(() => {
+        return (localStorage.getItem("theme") as "light" | "dark") || "light";
+    });
 
     useEffect(() => {
-        const saved = localStorage.getItem("theme") as "light" | "dark" | null;
-
-        const initial = saved || "light";
-        setTheme(initial);
-        document.documentElement.classList.toggle("dark", initial === "dark");
-    }, []);
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        localStorage.setItem("theme", theme);
+    }, [theme]);
 
     function toggleTheme() {
-        const newTheme = theme === "light" ? "dark" : "light";
-
-        setTheme(newTheme);
-
-        document.documentElement.classList.toggle("dark", newTheme === "dark");
-
-        localStorage.setItem("theme", newTheme);
+        setTheme((prev) => (prev === "light" ? "dark" : "light"));
     }
 
     return (
         <button
+            aria-label="theme-toggle"
             onClick={toggleTheme}
             style={{
                 display: "flex",

@@ -7,28 +7,41 @@
         "dev": "vite",
         "build": "tsc -b && vite build",
         "lint": "eslint .",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "test": "vitest",
+        "test:ui": "vitest --ui",
+        "bdd": "cross-env NODE_OPTIONS=\"--loader ts-node/esm --no-warnings\" cucumber-js",
+        "testing": "npm run test && npm run bdd"
     },
     "dependencies": {
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
-        "react-router-dom": "^7.9.6",
-        "react-hook-form": "7.71.0"
+        "react-hook-form": "7.71.0",
+        "react-router-dom": "^7.9.6"
     },
     "devDependencies": {
+        "@cucumber/cucumber": "^12.8.1",
         "@eslint/js": "^9.39.1",
+        "@playwright/test": "^1.59.1",
+        "@testing-library/jest-dom": "^6.9.1",
+        "@testing-library/react": "^16.3.2",
+        "@testing-library/user-event": "^14.6.1",
         "@types/node": "^24.10.1",
         "@types/react": "^19.2.5",
         "@types/react-dom": "^19.2.3",
         "@vitejs/plugin-react": "^5.1.1",
         "babel-plugin-react-compiler": "^1.0.0",
+        "cross-env": "^10.1.0",
         "eslint": "^9.39.1",
         "eslint-plugin-react-hooks": "^7.0.1",
         "eslint-plugin-react-refresh": "^0.4.24",
         "globals": "^16.5.0",
+        "jsdom": "^29.0.2",
+        "lucide-react": "^0.539.0",
+        "ts-node": "^10.9.2",
         "typescript": "~5.9.3",
         "typescript-eslint": "^8.46.4",
         "vite": "^7.2.4",
-        "lucide-react": "^0.539.0"
+        "vitest": "^4.1.5"
     }
 }
