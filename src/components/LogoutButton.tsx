@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { clearToken } from "../auth/authApi";
+import { clearToken } from "../auth/authApi.ts";
 
 export default function LogoutButton({
     setToken,

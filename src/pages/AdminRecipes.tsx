@@ -95,7 +95,7 @@ export default function AdminRecipes() {
 
     async function handleDeleteRecipe(id: string) {
         try {
-            await deleteRecipe(id, token!);
+            await deleteRecipe(id);
             fetchRecipes();
         } catch (error) {
             console.error("Error deleting recipe:", error);

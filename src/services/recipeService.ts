@@ -1,4 +1,5 @@
 const API_URL = "http://localhost:3001";
+import { fetchWithAuth } from "./authService.ts";
 
 export async function getRecipes() {
     const res = await fetch(`${API_URL}/recipes`);
@@ -16,13 +17,9 @@ export async function getRecipe(id: string) {
     return res.json();
 }
 
-export async function createRecipe(recipe: any, token: string) {
-    const res = await fetch(`${API_URL}/recipes`, {
+export async function createRecipe(recipe: any) {
+    const res = await fetchWithAuth(`${API_URL}/recipes`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify(recipe),
     });
     if (!res.ok) {
@@ -31,13 +28,9 @@ export async function createRecipe(recipe: any, token: string) {
     return res.json();
 }
 
-export async function updateRecipe(id: string, recipe: any, token: string) {
-    const res = await fetch(`${API_URL}/recipes/${id}`, {
+export async function updateRecipe(id: string, recipe: any) {
+    const res = await fetchWithAuth(`${API_URL}/recipes/${id}`, {
         method: "PATCH",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify(recipe),
     });
     if (!res.ok) {
@@ -46,12 +39,9 @@ export async function updateRecipe(id: string, recipe: any, token: string) {
     return res.json();
 }
 
-export async function deleteRecipe(id: string, token: string) {
-    const res = await fetch(`${API_URL}/recipes/${id}`, {
+export async function deleteRecipe(id: string) {
+    const res = await fetchWithAuth(`${API_URL}/recipes/${id}`, {
         method: "DELETE",
-        headers: {
-            Authorization: `Bearer ${token}`,
-        },
     });
     if (!res.ok) {
         throw new Error("Failed deleting recipe");

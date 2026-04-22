@@ -1,21 +1,26 @@
 import { useEffect, useState } from "react";
-import Layout from "../components/Layout";
-import RecipeCard from "../components/RecipeCard";
-import { getRecipeDetails } from "../services/spoonacularService";
+import Layout from "../components/Layout.tsx";
+import RecipeCard from "../components/RecipeCard.tsx";
+import { getRecipe } from "../services/recipeService.ts";
 import type { Recipe } from "../types/recipe";
-import Title from "../components/Title";
-import Description from "../components/Description";
-import BackButton from "../components/BackButton";
-import { useAuth } from "../contexts/AuthContext";
-import { useFavorites } from "../contexts/FavoriteContext";
+import Title from "../components/Title.tsx";
+import Description from "../components/Description.tsx";
+import BackButton from "../components/BackButton.tsx";
+import { useAuth } from "../contexts/AuthContext.tsx";
+import { useFavorites } from "../hooks/useFavorites.ts";
 
 export default function Favorites() {
     const { user } = useAuth();
-    const { favorites, loading: favLoading, loadFavorites } = useFavorites();
+    const {
+        favorites,
+        loading: favLoading,
+        loadFavorites,
+        error: contextError,
+    } = useFavorites();
 
     const [favoriteRecipes, setFavoriteRecipes] = useState<Recipe[]>([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [localError, setLocalError] = useState<string | null>(null);
 
     useEffect(() => {
         if (!user) return;
@@ -25,19 +30,19 @@ export default function Favorites() {
     useEffect(() => {
         const fetchRecipes = async () => {
             setLoading(true);
-            setError(null);
+            setLocalError(null);
 
             try {
                 const recipes: Recipe[] = [];
 
                 for (const id of Array.from(favorites)) {
-                    const recipe = await getRecipeDetails(id);
+                    const recipe = await getRecipe(id);
                     recipes.push(recipe);
                 }
 
                 setFavoriteRecipes(recipes);
             } catch (err) {
-                setError("Error loading favorite recipes");
+                setLocalError("Error loading favorite recipes");
             } finally {
                 setLoading(false);
             }
@@ -49,6 +54,7 @@ export default function Favorites() {
             setFavoriteRecipes([]);
         }
     }, [favorites]);
+    const displayError = contextError || localError;
 
     return (
         <Layout>
@@ -60,8 +66,8 @@ export default function Favorites() {
 
             {loading || favLoading ? (
                 <p>Loading...</p>
-            ) : error ? (
-                <p style={{ color: "red" }}>{error}</p>
+            ) : displayError ? (
+                <p style={{ color: "red" }}>{displayError}</p>
             ) : favoriteRecipes.length === 0 ? (
                 <p>No favorites yet</p>
             ) : (

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { getToken, meRequest } from "../auth/authApi";
-import type { AuthUser } from "../types/auth";
+import { getToken, meRequest } from "../auth/authApi.ts";
+import type { AuthUser } from "../types/auth.ts";
+import { useNavigate } from "react-router-dom";
 
 type AuthContextType = {
     token: string | null;
@@ -17,6 +18,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [token, setTokenState] = useState<string | null>(getToken());
     const [user, setUser] = useState<AuthUser | null>(null);
     const [loadingSession, setLoading] = useState(true);
+    const navigate = useNavigate();
 
     useEffect(() => {
         async function load() {
@@ -48,7 +50,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const logout = () => {
         setToken(null);
         setUser(null);
+        navigate("/login");
     };
+    useEffect(() => {
+        const handleExpired = () => {
+            alert("Session expired. Please login again.");
+            logout();
+        };
+
+        window.addEventListener("session-expired", handleExpired);
+
+        return () => {
+            window.removeEventListener("session-expired", handleExpired);
+        };
+    }, []);
 
     return (
         <AuthContext.Provider

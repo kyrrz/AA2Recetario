@@ -22,9 +22,9 @@ import { FavoritesProvider } from "./contexts/FavoriteContext";
 
 function App() {
     return (
-        <AuthProvider>
-            <FavoritesProvider>
-                <BrowserRouter>
+        <BrowserRouter>
+            <AuthProvider>
+                <FavoritesProvider>
                     <Routes>
                         <Route path="/" element={<Home />} />
                         <Route path="/recipe/:id" element={<RecipeDetail />} />
@@ -101,9 +101,9 @@ function App() {
                         />
                         <Route path="*" element={<NotFound />} />
                     </Routes>
-                </BrowserRouter>
-            </FavoritesProvider>
-        </AuthProvider>
+                </FavoritesProvider>
+            </AuthProvider>
+        </BrowserRouter>
     );
 }
 
