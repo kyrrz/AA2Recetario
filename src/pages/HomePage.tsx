@@ -142,6 +142,7 @@ export default function Home() {
                             size={20}
                         />
                         <input
+                            aria-label="SearchBar"
                             type="text"
                             placeholder="Search recipes by name or ingredients..."
                             value={searchQuery}

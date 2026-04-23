@@ -131,6 +131,7 @@ export default function Me() {
                             Role
                         </p>
                         <span
+                            aria-label="Role"
                             style={{
                                 display: "inline-block",
                                 padding: "0.25rem 0.75rem",

@@ -29,7 +29,6 @@ function App() {
                         <Route path="/" element={<Home />} />
                         <Route path="/recipe/:id" element={<RecipeDetail />} />
 
-                        <Route path="/favorites" element={<Favorites />} />
                         <Route path="/subscribe" element={<Subscribe />} />
                         <Route path="/register" element={<Register />} />
 
