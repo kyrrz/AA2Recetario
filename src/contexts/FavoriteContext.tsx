@@ -31,7 +31,7 @@ const initialState: FavoritesState = {
     error: null,
 };
 
-function reducer(state: FavoritesState, action: Action): FavoritesState {
+export function reducer(state: FavoritesState, action: Action): FavoritesState {
     switch (action.type) {
         case "LOAD_FAVORITES":
             return {
