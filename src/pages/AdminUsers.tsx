@@ -62,8 +62,6 @@ function reducer(state: State, action: Action): State {
 export default function AdminUsers() {
     const { token } = useAuth();
     const navigate = useNavigate();
-    const [users, setUsers] = useState<User[]>([]);
-    const [loading, setLoading] = useState(true);
     const [state, dispatch] = useReducer(reducer, initialState);
 
     useEffect(() => {

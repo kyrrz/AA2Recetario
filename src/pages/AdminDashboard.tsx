@@ -64,6 +64,7 @@ export default function AdminDashboard() {
                         gap: "1rem",
                     }}>
                     <div
+                        aria-label="Users"
                         style={cardStyle}
                         onClick={() => navigate("/admin/users")}>
                         <Users size={28} color="var(--primary)" />
@@ -72,17 +73,12 @@ export default function AdminDashboard() {
                     </div>
 
                     <div
+                        aria-label="Recipes"
                         style={cardStyle}
                         onClick={() => navigate("/admin/recipes")}>
                         <Database size={28} color="var(--primary)" />
                         <h3>Recipes</h3>
                         <p>Manage recipes</p>
-                    </div>
-
-                    <div style={cardStyle}>
-                        <Shield size={28} color="var(--primary)" />
-                        <h3>Roles</h3>
-                        <p>Permissions control</p>
                     </div>
                 </div>
             </div>

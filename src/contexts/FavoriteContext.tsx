@@ -73,12 +73,15 @@ export const FavoritesContext = createContext<FavoritesContextType | null>(
 );
 
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
-    const { user } = useAuth();
+    const { user, token } = useAuth();
     const [state, dispatch] = useReducer(reducer, initialState);
 
     const API_URL = "http://localhost:3001";
 
     async function loadFavorites() {
+        if (!token) {
+            return;
+        }
         try {
             const res = await fetchWithAuth(`${API_URL}/favorites`, {});
             if (!res.ok) {
