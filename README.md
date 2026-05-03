@@ -1,75 +1,105 @@
-# React + TypeScript + Vite
+# 🍳 RecipeBox
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web de recetas de cocina desarrollada como SPA (Single Page Application) con React 19 y TypeScript. Permite explorar, buscar y guardar recetas, con autenticación JWT, gestión de roles y panel de administración.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Propósito
 
-## React Compiler
+RecipeBox actúa como cliente frontend que consume una API REST externa (`http://github.com/kyrrz/AA2RecetarioAPI`) (`http://localhost:3001`), gestionando el estado de sesión, favoritos y contenido de recetas de forma desacoplada del backend.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+---
 
-Note: This will impact Vite dev & build performances.
+## Funcionalidades
 
-## Expanding the ESLint configuration
+### Navegación pública
+- Página principal con listado de recetas en tarjetas visuales
+- Búsqueda en tiempo real y filtrado por dificultad/categoría (Easy, Medium, Hard, Vegetarian, Vegan, Gluten-Free)
+- Ordenación ascendente/descendente de resultados
+- Vista de detalle de receta con ingredientes, pasos, tiempo, raciones y valoración
+- Página 404 para rutas inexistentes
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Autenticación y sesión
+- Registro e inicio de sesión con JWT persistido en `localStorage`
+- Recuperación automática de sesión al recargar la página
+- Detección de token caducado (HTTP 401) con aviso y logout automático
+- Guardas de ruta: `RequireAuth` (requiere token) y `RequireRole` (requiere rol específico)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Perfil de usuario
+- Página `/me` con datos del usuario autenticado
+- Auto-promoción a rol `admin` mediante código secreto
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Favoritos
+- Marcado/desmarcado de recetas desde la home y el detalle
+- Página `/favorites` exclusiva para usuarios autenticados
+- Estado global sincronizado con la API, limpiado al cerrar sesión
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### Panel de administración
+- **Recetas** (`/admin/recipes`): listado con búsqueda, ordenación, creación, edición y eliminación
+- **Usuarios** (`/admin/users`): listado, búsqueda, cambio de rol y edición de datos
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Tema claro / oscuro
+- Alternancia desde el header, persistida en `localStorage`
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Estructura de rutas
+
+| Ruta | Componente | Acceso |
+|------|-----------|--------|
+| `/` | HomePage | Pública |
+| `/recipe/:id` | RecipeDetail | Pública |
+| `/login` | Login | Pública |
+| `/register` | Register | Pública |
+| `/subscribe` | Subscribe | Pública |
+| `/favorites` | Favorites | Autenticado |
+| `/me` | Profile | Autenticado |
+| `/admin` | AdminDashboard | Rol admin |
+| `/admin/users` | AdminUsers | Rol admin |
+| `/admin/users/edit/:id` | AdminUserEdit | Rol admin |
+| `/admin/recipes` | AdminRecipes | Rol admin |
+| `/admin/recipes/new` | AdminRecipeForm | Rol admin |
+| `/admin/recipes/edit/:id` | AdminRecipeForm | Rol admin |
+| `*` | NotFound | Pública |
+
+---
+
+## Stack tecnológico
+
+| Tecnología | Versión | Uso |
+|-----------|---------|-----|
+| React | 19.2 | Librería UI |
+| TypeScript | 5.9 | Tipado estático |
+| Vite | 7.x | Bundler y dev server |
+| React Router DOM | v7 | Enrutado SPA |
+| react-hook-form | 7.71 | Formularios y validación |
+| Lucide React | 0.539 | Iconografía SVG |
+| Vitest + Testing Library | 4.x | Tests unitarios |
+| Cucumber + Playwright | 12.x / 1.59 | Tests BDD e2e |
+
+---
+
+## Decisiones técnicas
+
+### Gestión de estado
+Se usa **React Context API + `useReducer`** sin librerías externas. `AuthContext` centraliza el token y el usuario; `FavoritesContext` gestiona el conjunto de favoritos con acciones explícitas (`LOAD_FAVORITES`, `TOGGLE_FAVORITE`, `CLEAR_FAVORITES`). Los filtros de la home también usan `useReducer` local para separar lógica de presentación.
+
+### Autenticación JWT
+`fetchWithAuth` (en `authService.ts`) inyecta automáticamente `Authorization: Bearer <token>` en todas las peticiones autenticadas. Un evento global `session-expired` desacopla el manejo de tokens caducados de cada llamada individual.
+
+### Testing
+- **Unitario**: Vitest + Testing Library cubre componentes, servicios, contextos y páginas. Se usa un `test-utils.tsx` con wrapper de providers reutilizable.
+- **BDD**: Ficheros `.feature` en Gherkin describen el comportamiento desde la perspectiva del usuario; los steps los automatizan con Playwright. Escenarios: favoritos, autenticación/perfil, navegación y gestión admin de recetas y usuarios.
+
+---
+
+## Scripts disponibles
+
+```bash
+npm run dev        # Servidor de desarrollo
+npm run build      # Build de producción
+npm run test       # Tests unitarios (Vitest)
+npm run bdd        # Tests BDD (Cucumber + Playwright)
+npm run testing    # Todos los tests
+npm run lint       # ESLint
 ```
